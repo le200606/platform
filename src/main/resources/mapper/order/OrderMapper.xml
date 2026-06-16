@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.test_platform.order.mapper.OrderMapper">
+
+    <resultMap id="OrderListItemResultMap" type="com.example.test_platform.order.vo.OrderListItemVO">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="shopName" column="shop_name"/>
+        <result property="receiverName" column="receiver_name"/>
+        <result property="receiverPhone" column="receiver_phone"/>
+        <result property="payAmount" column="pay_amount"/>
+        <result property="orderStatus" column="order_status"/>
+        <result property="payStatus" column="pay_status"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <sql id="OrderWhere">
+        FROM t_order o
+        LEFT JOIN t_shop s ON s.id = o.shop_id
+        WHERE o.deleted = 0
+        <if test="orderNo != null and orderNo != ''">
+            AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')
+        </if>
+        <if test="orderStatus != null and orderStatus != ''">
+            AND o.order_status = #{orderStatus}
+        </if>
+        <if test="payStatus != null and payStatus != ''">
+            AND o.pay_status = #{payStatus}
+        </if>
+    </sql>
+
+    <select id="countOrders" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        <include refid="OrderWhere"/>
+    </select>
+
+    <select id="selectOrderPage" resultMap="OrderListItemResultMap">
+        SELECT
+            o.id,
+            o.order_no,
+            s.shop_name,
+            o.receiver_name,
+            o.receiver_phone,
+            o.pay_amount,
+            o.order_status,
+            o.pay_status,
+            o.created_at
+        <include refid="OrderWhere"/>
+        ORDER BY o.created_at DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+</mapper>

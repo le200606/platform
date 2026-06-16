@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.test_platform.dashboard.mapper.DashboardMapper">
+
+    <resultMap id="RecentOrderResultMap" type="com.example.test_platform.dashboard.vo.RecentOrderVO">
+        <result property="orderNo" column="order_no"/>
+        <result property="shopName" column="shop_name"/>
+        <result property="receiverName" column="receiver_name"/>
+        <result property="payAmount" column="pay_amount"/>
+        <result property="orderStatus" column="order_status"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="countTodayOrders" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM t_order
+        WHERE deleted = 0
+          AND DATE(created_at) = CURRENT_DATE()
+    </select>
+
+    <select id="sumTodayRevenue" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(pay_amount), 0)
+        FROM t_order
+        WHERE deleted = 0
+          AND pay_status = 'PAID'
+          AND DATE(paid_at) = CURRENT_DATE()
+    </select>
+
+    <select id="countShops" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM t_shop
+        WHERE deleted = 0
+    </select>
+
+    <select id="countProducts" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM t_product
+        WHERE deleted = 0
+    </select>
+
+    <select id="selectRecentOrders" resultMap="RecentOrderResultMap">
+        SELECT
+            o.order_no,
+            s.shop_name,
+            o.receiver_name,
+            o.pay_amount,
+            o.order_status,
+            o.created_at
+        FROM t_order o
+        LEFT JOIN t_shop s ON s.id = o.shop_id
+        WHERE o.deleted = 0
+        ORDER BY o.created_at DESC
+        LIMIT 8
+    </select>
+
+</mapper>
