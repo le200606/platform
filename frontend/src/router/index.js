@@ -1,23 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import DashboardView from '../views/DashboardView.vue'
 import OrderManageView from '../views/OrderManageView.vue'
-
-const ComingSoonView = {
-  template: `
-    <section class="dashboard-panel">
-      <div class="panel-heading">
-        <div>
-          <p class="eyebrow">Coming Soon</p>
-          <h2>模块待开发</h2>
-        </div>
-      </div>
-      <div class="empty-state">
-        <strong>请先完成当前订单管理模块</strong>
-        <p>商品管理和店铺管理会按模块顺序继续开发。</p>
-      </div>
-    </section>
-  `,
-}
+import ShopManageView from '../views/ShopManageView.vue'
+import ShopProductManageView from '../views/ShopProductManageView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -41,21 +26,21 @@ const router = createRouter({
       },
     },
     {
-      path: '/products',
-      name: 'products',
-      component: ComingSoonView,
-      meta: {
-        title: '商品管理',
-        eyebrow: 'Product Operations',
-      },
-    },
-    {
       path: '/shops',
       name: 'shops',
-      component: ComingSoonView,
+      component: ShopManageView,
       meta: {
         title: '店铺管理',
         eyebrow: 'Shop Operations',
+      },
+    },
+    {
+      path: '/shops/:shopId/products',
+      name: 'shop-products',
+      component: ShopProductManageView,
+      meta: {
+        title: '店铺商品',
+        eyebrow: 'Product Catalog',
       },
     },
   ],

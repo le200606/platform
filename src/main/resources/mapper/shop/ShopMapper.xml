@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.test_platform.shop.mapper.ShopMapper">
+
+    <resultMap id="ShopListItemResultMap" type="com.example.test_platform.shop.vo.ShopListItemVO">
+        <id property="id" column="id"/>
+        <result property="shopName" column="shop_name"/>
+        <result property="merchantName" column="merchant_name"/>
+        <result property="phone" column="phone"/>
+        <result property="address" column="address"/>
+        <result property="businessStatus" column="business_status"/>
+        <result property="status" column="status"/>
+        <result property="productCount" column="product_count"/>
+        <result property="categoryCount" column="category_count"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="ShopDetailResultMap" type="com.example.test_platform.shop.vo.ShopDetailVO">
+        <id property="id" column="id"/>
+        <result property="shopName" column="shop_name"/>
+        <result property="merchantName" column="merchant_name"/>
+        <result property="logo" column="logo"/>
+        <result property="description" column="description"/>
+        <result property="phone" column="phone"/>
+        <result property="address" column="address"/>
+        <result property="businessStatus" column="business_status"/>
+        <result property="status" column="status"/>
+        <result property="productCount" column="product_count"/>
+        <result property="categoryCount" column="category_count"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <sql id="ShopWhere">
+        FROM t_shop s
+        LEFT JOIN t_merchant m ON m.id = s.merchant_id
+        WHERE s.deleted = 0
+        <if test="shopName != null and shopName != ''">
+            AND s.shop_name LIKE CONCAT('%', #{shopName}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            AND s.status = #{status}
+        </if>
+        <if test="businessStatus != null and businessStatus != ''">
+            AND s.business_status = #{businessStatus}
+        </if>
+    </sql>
+
+    <select id="countShops" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        <include refid="ShopWhere"/>
+    </select>
+
+    <select id="selectShopPage" resultMap="ShopListItemResultMap">
+        SELECT
+            s.id,
+            s.shop_name,
+            m.merchant_name,
+            s.phone,
+            s.address,
+            s.business_status,
+            s.status,
+            (
+                SELECT COUNT(*)
+                FROM t_product p
+                WHERE p.shop_id = s.id AND p.deleted = 0
+            ) AS product_count,
+            (
+                SELECT COUNT(*)
+                FROM t_product_category c
+                WHERE c.shop_id = s.id AND c.deleted = 0
+            ) AS category_count,
+            s.created_at
+        <include refid="ShopWhere"/>
+        ORDER BY s.created_at DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+    <select id="selectShopDetail" resultMap="ShopDetailResultMap">
+        SELECT
+            s.id,
+            s.shop_name,
+            m.merchant_name,
+            s.logo,
+            s.description,
+            s.phone,
+            s.address,
+            s.business_status,
+            s.status,
+            (
+                SELECT COUNT(*)
+                FROM t_product p
+                WHERE p.shop_id = s.id AND p.deleted = 0
+            ) AS product_count,
+            (
+                SELECT COUNT(*)
+                FROM t_product_category c
+                WHERE c.shop_id = s.id AND c.deleted = 0
+            ) AS category_count,
+            s.created_at
+        FROM t_shop s
+        LEFT JOIN t_merchant m ON m.id = s.merchant_id
+        WHERE s.deleted = 0
+          AND s.id = #{id}
+    </select>
+
+</mapper>

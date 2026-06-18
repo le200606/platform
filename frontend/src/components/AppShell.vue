@@ -16,7 +16,7 @@
           v-for="item in navItems"
           :key="item.path"
           class="nav-item"
-          :class="{ active: route.path === item.path }"
+          :class="{ active: isActive(item.path) }"
           :to="item.path"
         >
           <el-icon><component :is="item.icon" /></el-icon>
@@ -51,7 +51,7 @@
 
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
-import { Box, DataBoard, Dish, Refresh, Shop, Tickets } from '@element-plus/icons-vue'
+import { Box, DataBoard, Refresh, Shop, Tickets } from '@element-plus/icons-vue'
 
 defineProps({
   online: {
@@ -67,7 +67,13 @@ const route = useRoute()
 const navItems = [
   { label: '工作台', path: '/', icon: DataBoard },
   { label: '订单管理', path: '/orders', icon: Tickets },
-  { label: '商品管理', path: '/products', icon: Dish },
   { label: '店铺管理', path: '/shops', icon: Box },
 ]
+
+function isActive(path) {
+  if (path === '/') {
+    return route.path === '/'
+  }
+  return route.path === path || route.path.startsWith(`${path}/`)
+}
 </script>

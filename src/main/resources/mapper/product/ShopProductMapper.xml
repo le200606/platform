@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.test_platform.product.mapper.ShopProductMapper">
+
+    <resultMap id="ProductListItemResultMap" type="com.example.test_platform.product.vo.ProductListItemVO">
+        <id property="id" column="id"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="productName" column="product_name"/>
+        <result property="image" column="image"/>
+        <result property="price" column="price"/>
+        <result property="stock" column="stock"/>
+        <result property="sales" column="sales"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="ProductDetailResultMap" type="com.example.test_platform.product.vo.ProductDetailVO">
+        <id property="id" column="id"/>
+        <result property="shopId" column="shop_id"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="productName" column="product_name"/>
+        <result property="image" column="image"/>
+        <result property="description" column="description"/>
+        <result property="price" column="price"/>
+        <result property="stock" column="stock"/>
+        <result property="sales" column="sales"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="ProductCategoryOptionResultMap" type="com.example.test_platform.product.vo.ProductCategoryOptionVO">
+        <id property="id" column="id"/>
+        <result property="categoryName" column="category_name"/>
+    </resultMap>
+
+    <sql id="ProductWhere">
+        FROM t_product p
+        LEFT JOIN t_product_category c ON c.id = p.category_id
+        WHERE p.deleted = 0
+          AND p.shop_id = #{shopId}
+        <if test="query.productName != null and query.productName != ''">
+            AND p.product_name LIKE CONCAT('%', #{query.productName}, '%')
+        </if>
+        <if test="query.categoryId != null">
+            AND p.category_id = #{query.categoryId}
+        </if>
+        <if test="query.status != null and query.status != ''">
+            AND p.status = #{query.status}
+        </if>
+    </sql>
+
+    <select id="existsShop" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM t_shop
+        WHERE id = #{shopId}
+          AND deleted = 0
+    </select>
+
+    <select id="existsCategoryInShop" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM t_product_category
+        WHERE id = #{categoryId}
+          AND shop_id = #{shopId}
+          AND deleted = 0
+    </select>
+
+    <select id="countProducts" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        <include refid="ProductWhere"/>
+    </select>
+
+    <select id="selectProductPage" resultMap="ProductListItemResultMap">
+        SELECT
+            p.id,
+            p.category_id,
+            c.category_name,
+            p.product_name,
+            p.image,
+            p.price,
+            p.stock,
+            p.sales,
+            p.status,
+            p.created_at
+        <include refid="ProductWhere"/>
+        ORDER BY p.created_at DESC
+        LIMIT #{query.pageSize} OFFSET #{query.offset}
+    </select>
+
+    <select id="selectProductDetail" resultMap="ProductDetailResultMap">
+        SELECT
+            p.id,
+            p.shop_id,
+            p.category_id,
+            c.category_name,
+            p.product_name,
+            p.image,
+            p.description,
+            p.price,
+            p.stock,
+            p.sales,
+            p.status,
+            p.created_at,
+            p.updated_at
+        FROM t_product p
+        LEFT JOIN t_product_category c ON c.id = p.category_id
+        WHERE p.deleted = 0
+          AND p.shop_id = #{shopId}
+          AND p.id = #{productId}
+    </select>
+
+    <insert id="insertProduct">
+        INSERT INTO t_product (
+            shop_id,
+            category_id,
+            product_name,
+            image,
+            description,
+            price,
+            stock,
+            status
+        ) VALUES (
+            #{shopId},
+            #{request.categoryId},
+            #{request.productName},
+            #{request.image},
+            #{request.description},
+            #{request.price},
+            #{request.stock},
+            #{request.status}
+        )
+    </insert>
+
+    <update id="updateProduct">
+        UPDATE t_product
+        SET
+            category_id = #{request.categoryId},
+            product_name = #{request.productName},
+            image = #{request.image},
+            description = #{request.description},
+            price = #{request.price},
+            stock = #{request.stock},
+            status = #{request.status}
+        WHERE id = #{productId}
+          AND shop_id = #{shopId}
+          AND deleted = 0
+    </update>
+
+    <update id="updateProductStatus">
+        UPDATE t_product
+        SET status = #{status}
+        WHERE id = #{productId}
+          AND shop_id = #{shopId}
+          AND deleted = 0
+    </update>
+
+    <update id="softDeleteProduct">
+        UPDATE t_product
+        SET deleted = 1
+        WHERE id = #{productId}
+          AND shop_id = #{shopId}
+          AND deleted = 0
+    </update>
+
+    <select id="selectCategoryOptions" resultMap="ProductCategoryOptionResultMap">
+        SELECT
+            id,
+            category_name
+        FROM t_product_category
+        WHERE shop_id = #{shopId}
+          AND deleted = 0
+          AND status = 'ENABLED'
+        ORDER BY sort ASC, id ASC
+    </select>
+
+</mapper>
